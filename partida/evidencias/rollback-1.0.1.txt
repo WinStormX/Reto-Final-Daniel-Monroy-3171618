@@ -1,0 +1,30 @@
+Evidencia — Misión 7: despliegue fallido de 1.0.1 y rollback a 1.0.0
+Dominio: Ferretería (ferreteria)
+Registro: localhost:9665
+
+Salida real de `docker compose logs app` al desplegar 1.0.1:
+
+app-1  | INFO:     Started server process [7]
+app-1  | INFO:     Waiting for application startup.
+app-1  | ERROR:    Traceback (most recent call last):
+app-1  |   File "/app/app/main.py", line 50, in ciclo_de_vida
+app-1  |     aplicar_migraciones()
+app-1  |   File "/app/app/main.py", line 43, in aplicar_migraciones
+app-1  |     conn.execute(archivo.read_text())
+app-1  | psycopg.errors.UndefinedTable: relation "autores" does not exist
+app-1  | ERROR:    Application startup failed. Exiting.
+
+Estado del contenedor: Exited (3).
+Causa: la migración 003_mejora.sql hace ALTER TABLE autores y esa tabla no existe
+en el dominio Ferretería; la transacción revirtió y la base quedó intacta.
+
+Rollback aplicado:
+- APP_VERSION=1.0.0 en .env
+- eliminado migraciones/003_mejora.sql
+- docker compose up -d --wait app
+
+Estado final verificado:
+- Imagen en uso: localhost:9665/ferreteria:1.0.0
+- /api/version responde 1.0.0
+- schema_migrations no contiene ninguna versión 003_*
+- Registro con etiquetas 1.0.0 y 1.0.1

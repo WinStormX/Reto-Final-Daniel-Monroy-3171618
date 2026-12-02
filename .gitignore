@@ -1,0 +1,14 @@
+# Secretos y estado local del reto
+.env
+.env.local
+.reto/
+partida/.reto/
+respaldos/
+partida/respaldos/
+partida/respaldos;R/
+
+# Registros y temporales
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
